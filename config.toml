@@ -37,8 +37,9 @@ radius_miles = 100
 min_year = 2024
 # Same cap the tracker's MarketCheck query uses (MC_MAX_MILES).
 max_mileage = 60000
-# $35,000 covers nearly every 2024-2025 Sahara 4xe and most 2024 High Altitude 4xe listings near
-# Chicago (Dec 2026: Sahara median ~$28k, High Altitude median ~$33k).
+# Raised from JP's $30,000 ceiling (set 2026-11-25) on 2026-12-04: $35,000 covers nearly every
+# 2024-2025 Sahara 4xe and most 2024 High Altitude 4xe near Chicago (Sahara median ~$28k,
+# High Altitude ~$33k). Cars up to $2,000 over it still show as "near misses".
 # No lower limit: a good or great deal under $15k should still show up. The pipeline already drops
 # anything under $1,000 and labels cars priced 40% or more under market as "suspect" (usually a
 # down-payment ad or a branded title) without sending a notification for them.
