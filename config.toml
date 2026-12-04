@@ -1,7 +1,8 @@
 # PHEV / 4xe finder settings. Edit and the next run picks them up.
 #
-# Personalized from jeffpaul/automobile-deal-tracker (tracker/config.py): the same five plug-in
-# hybrid SUVs, searched within 100 miles of Downers Grove, IL, for a winter daily driver.
+# Personalized from jeffpaul/automobile-deal-tracker (tracker/config.py), searched within 100 miles of
+# Downers Grove, IL, for a winter daily driver. Narrowed on 2026-12-04 to 2024+ Wrangler 4xe in the
+# Sahara and High Altitude trims (all-season tires, heated seats and wheel; no off-road Rubicon/Willys).
 
 [general]
 # Shown on the report page and in notifications.
@@ -19,7 +20,12 @@ run_hours = [6, 16]
 [search]
 # Vehicles to search for. Keys and cargo specs live in finder/models.py.
 # The original family-hauler keys (sienna, odyssey, highlander, ...) are still defined there.
-models = ["wrangler4xe", "grandcherokee4xe", "outlanderphev", "tucsonphev", "rav4prime"]
+# The other plug-ins searched before 2026-12-04: "grandcherokee4xe", "outlanderphev", "tucsonphev", "rav4prime".
+models = ["wrangler4xe"]
+# Only these trims (matched against the listing's trim and title, case-insensitive). Leave empty for
+# all trims. A listing that names no trim at all (common on Craigslist/Facebook) is kept and flagged
+# "trim not stated"; one that names another trim (Rubicon, Willys, Sport, ...) is dropped.
+trims = ["Sahara", "High Altitude"]
 origin_name = "Downers Grove, IL"
 origin_lat = 41.8089
 origin_lon = -88.0112
@@ -27,17 +33,18 @@ origin_zip = "60515"
 # State added to a listing's city when the site gives a bare city name (Craigslist, Facebook).
 origin_state = "IL"
 radius_miles = 100
-# The tracker's year ranges are soft and differ per model (RAV4 Prime from 2021, Tucson PHEV from
-# 2022, the rest from 2023). This tool has one cutoff, so it uses the oldest.
-min_year = 2021
+# 2024 is the Wrangler refresh (12.3-inch screen, side curtain airbags).
+min_year = 2024
 # Same cap the tracker's MarketCheck query uses (MC_MAX_MILES).
 max_mileage = 60000
-# JP's budget ceiling (set 2026-11-25). Cars up to $2,000 over it still show as "near misses".
+# Raised from JP's $30,000 ceiling (set 2026-11-25) on 2026-12-04: $35,000 covers nearly every
+# 2024-2025 Sahara 4xe and most 2024 High Altitude 4xe near Chicago (Sahara median ~$28k,
+# High Altitude ~$33k). Cars up to $2,000 over it still show as "near misses".
 # No lower limit: a good or great deal under $15k should still show up. The pipeline already drops
 # anything under $1,000 and labels cars priced 40% or more under market as "suspect" (usually a
 # down-payment ad or a branded title) without sending a notification for them.
 price_min = 0
-price_max = 30000
+price_max = 35000
 # Listings this far outside the price range are kept as "near misses".
 near_miss_margin = 2000
 
@@ -66,7 +73,7 @@ server = "https://ntfy.sh"
 topic = ""
 # Errors (failing sites, crashed runs, failed publishes) go to ops_topic if set, also in config.local.toml.
 # Questions posted to ask_topic (also in config.local.toml) are answered by scripts/ask.py.
-# With 600+ dealer listings in range, near-miss pushes would be noise.
+# Near-miss pushes stay off: only cars inside the budget notify.
 notify_near_misses = false
 # Warn when a source has failed this many runs in a row.
 source_failure_alert_after = 3

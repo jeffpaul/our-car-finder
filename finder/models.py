@@ -22,6 +22,9 @@ class Model:
     pattern: str
     # (first_year, last_year, max, row2, row3)
     cargo: list = field(default_factory=list)
+    # Regexes for this model's trim names, used by [search] trims to recognize an unwanted trim in a
+    # listing title when the site gives no separate trim field (Craigslist, Facebook).
+    trims: tuple = ()
 
     def matches(self, text):
         return re.search(self.pattern, text or "", re.I) is not None
@@ -82,7 +85,9 @@ MODELS = [
     # so the others search by make and keep the cars whose name matches. Cargo figures are approximate.
     Model("wrangler4xe", "Jeep", "Wrangler 4xe", "Plug-in hybrid 4x4", "5",
           ("jeep-wrangler_4xe", "jeep-wrangler_unlimited_4xe"), "jeep/wrangler?fuelTypeGroup=PIH", "jeep/wrangler-4xe",
-          r"\bwrangler\b.*\b4xe\b", [(2021, 2030, 67.4, 27.7, None)]),
+          r"\bwrangler\b.*\b4xe\b", [(2021, 2030, 67.4, 27.7, None)],
+          (r"\bsport(?!\s+utility)\b", r"\bwillys\b", r"\b'?41\b", r"\bsahara\b", r"\bhigh\s+altitude\b",
+           r"\brubicon\b", r"\bbackcountry\b")),
     Model("grandcherokee4xe", "Jeep", "Grand Cherokee 4xe", "Plug-in hybrid SUV", "5",
           "jeep-grand_cherokee_4xe", "jeep/grand-cherokee?fuelTypeGroup=PIH", "jeep/grand-cherokee-4xe",
           r"\bgrand\s+cherokee\b.*\b4xe\b", [(2022, 2030, 70.8, 37.7, None)]),
@@ -122,6 +127,19 @@ def autojunket_url(key, year):
 def enabled(cfg):
     keys = cfg["search"].get("models") or list(BY_KEY)
     return [BY_KEY[k] for k in keys if k in BY_KEY]
+
+
+def trim_check(mdl, trim, title, wanted):
+    """Applies [search] trims. Returns "ok" for a wanted trim, "unknown" when the listing names no trim
+    at all (kept, so a vague Craigslist/Facebook title isn't missed), or None to drop it."""
+    if not wanted:
+        return "ok"
+    text = f"{trim or ''} {title or ''}"
+    if any(re.search(r"\b" + r"\s+".join(map(re.escape, w.split())) + r"\b", text, re.I) for w in wanted):
+        return "ok"
+    if (trim or "").strip() or any(re.search(t, title or "", re.I) for t in mdl.trims):
+        return None
+    return "unknown"
 
 
 def identify(text, models):

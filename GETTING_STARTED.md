@@ -80,6 +80,7 @@ Most changes happen here. Every run reads the file fresh, so there's nothing to 
 | `[search] models` | Which vehicles to search for. Keys must exist in `finder/models.py` (see section 5 to add one). |
 | `origin_name`, `origin_lat`, `origin_lon`, `origin_zip` | Your starting point. Lat/lon set driving distances; the ZIP is what the car sites search around. Get lat/lon by right-clicking a spot in Google Maps. |
 | `radius_miles` | How far you're willing to drive. |
+| `trims` | Optional list of trim names to keep, e.g. `["Sahara", "High Altitude"]`. Empty keeps every trim. Listings that name no trim are kept and flagged "trim not stated". |
 | `min_year`, `max_mileage` | Oldest model year and highest odometer reading. |
 | `price_min`, `price_max` | Your budget. |
 | `near_miss_margin` | Cars this many dollars outside the budget still appear, marked "near miss". |
