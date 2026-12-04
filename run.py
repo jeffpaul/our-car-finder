@@ -161,6 +161,7 @@ def enrich_carscom(cfg, models, db, rows, browser=None):
     cc = [r for r in rows if r["source"] == "Cars.com"]
     cached = {i: json.loads(d) for i, d in db.execute("SELECT id, data FROM carscom_history")}
     todo = [(r["id"], r["ref"]) for r in cc if r["id"] not in cached and r.get("ref") and M.identify(r["title"], models)
+            and M.trim_check(M.identify(r["title"], models), r["trim"], r["title"], s.get("trims"))
             and (not r["year"] or r["year"] >= s["min_year"]) and (not r["mileage"] or r["mileage"] <= s["max_mileage"])
             and r["price"] and s["price_min"] - s["near_miss_margin"] <= r["price"] <= s["price_max"] + s["near_miss_margin"]]
     if todo and browser:
@@ -270,6 +271,9 @@ def normalize(raw, cfg, models, geo):
         return None
     if EXCLUDE_PATTERNS.search((raw["title"] or "") + " " + (raw.get("extra_text") or "")):
         return None
+    trim_ok = M.trim_check(mdl, raw["trim"], raw["title"], s.get("trims"))
+    if not trim_ok:
+        return None
     year, price, miles = raw["year"], raw["price"], raw["mileage"]
     if year and (year < s["min_year"] or year > dt.date.today().year + 1):
         return None
@@ -297,6 +301,8 @@ def normalize(raw, cfg, models, geo):
 
     text = ((raw["title"] or "") + " " + (raw.get("extra_text") or "")).lower()
     flags = trouble_flags(text)
+    if trim_ok == "unknown":
+        flags.append("trim not stated")
     vin = (raw["vin"] or "").strip().upper()
     if len(vin) == 17:
         key = f"vin:{vin}"
